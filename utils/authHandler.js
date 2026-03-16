@@ -1,9 +1,12 @@
 let userController = require('../controllers/users')
 let jwt = require('jsonwebtoken')
-let fs = require('fs')
+let { publicKey } = require('./jwtKeys')
 module.exports = {
     CheckLogin: async function (req, res, next) {
         let key = req.headers.authorization;
+        if (key && key.startsWith("Bearer ")) {
+            key = key.replace("Bearer ", "").trim();
+        }
         if (!key) {
             if (req.cookies.LOGIN_NNPTUD_S3) {
                 key = req.cookies.LOGIN_NNPTUD_S3;
@@ -15,11 +18,10 @@ module.exports = {
         }
 
         try {
-            
-            let result = jwt.verify(key, 'secretKey')
+            let result = jwt.verify(key, publicKey, { algorithms: ["RS256"] })
             if (result.exp * 1000 < Date.now()) {
                 res.status(404).send("ban chua dang nhap")
-                return;s
+                return;
             }
             let user = await userController.GetUserById(result.id);
             if (!user) {

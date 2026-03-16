@@ -48,5 +48,14 @@ module.exports = {
         } catch (error) {
             return false;
         }
+    },
+    ChangePassword: async function (user, oldPassword, newPassword) {
+        if (!bcrypt.compareSync(oldPassword, user.password)) {
+            return false;
+        }
+
+        user.password = newPassword;
+        await user.save();
+        return user;
     }
 }
